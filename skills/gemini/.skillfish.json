@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "gemini",
+  "owner": "softaworks",
+  "repo": "agent-toolkit",
+  "path": "dist/plugins/gemini/skills/gemini",
+  "branch": "main",
+  "sha": "54c93ba37c400f6485880e01cfeaeff90d04a1be",
+  "source": "manual"
+}

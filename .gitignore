@@ -4,3 +4,7 @@
 !agents/**
 !skills/
 !skills/**
+!CLAUDE.md
+!output-styles/
+!hooks/
+!commands/

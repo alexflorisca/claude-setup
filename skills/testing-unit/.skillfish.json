@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "testing-unit",
+  "owner": "yonatangross",
+  "repo": "orchestkit",
+  "path": "plugins/ork/skills/testing-unit",
+  "branch": "main",
+  "sha": "d750027ac1c330e864ff97df4b33b3434e2ba542",
+  "source": "manual"
+}

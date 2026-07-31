@@ -42,7 +42,7 @@ Run Codex CLI in non-interactive mode to review the plan:
 
 ```bash
 codex exec \
-  -m gpt-5.3-codex \
+  -m gpt-5.5 \
   -s read-only \
   -o /tmp/codex-review-${REVIEW_ID}.md \
   "Review the implementation plan in /tmp/claude-plan-${REVIEW_ID}.md. Focus on:
@@ -60,7 +60,7 @@ If changes are needed, end with exactly: VERDICT: REVISE"
 **Capture the Codex session ID** from the output line that says `session id: <uuid>`. Store this as `CODEX_SESSION_ID`. You MUST use this exact ID to resume in subsequent rounds (do NOT use `--last`, which would grab the wrong session if multiple reviews are running concurrently).
 
 **Notes:**
-- Use `-m gpt-5.3-codex` as the default model (configured in `~/.codex/config.toml`). If the user specifies a different model (e.g., `/codex-review o4-mini`), use that instead.
+- Use `-m gpt-5.5` as the default model (configured in `~/.codex/config.toml`). If the user specifies a different model (e.g., `/codex-review o4-mini`), use that instead.
 - Use `-s read-only` so Codex can read the codebase for context but cannot modify anything.
 - Use `-o` to capture the output to a file for reliable reading.
 
@@ -70,7 +70,7 @@ If changes are needed, end with exactly: VERDICT: REVISE"
 2. Present Codex's review to the user:
 
 ```
-## Codex Review — Round N (model: gpt-5.3-codex)
+## Codex Review — Round N (model: gpt-5.5)
 
 [Codex's feedback here]
 ```
@@ -121,7 +121,7 @@ Then go back to **Step 4** (Read Review & Check Verdict).
 Once approved (or max rounds reached):
 
 ```
-## Codex Review — Final (model: gpt-5.3-codex)
+## Codex Review — Final (model: gpt-5.5)
 
 **Status:** ✅ Approved after N round(s)
 
@@ -134,7 +134,7 @@ Once approved (or max rounds reached):
 If max rounds were reached without approval:
 
 ```
-## Codex Review — Final (model: gpt-5.3-codex)
+## Codex Review — Final (model: gpt-5.5)
 
 **Status:** ⚠️ Max rounds (5) reached — not fully approved
 
@@ -165,7 +165,7 @@ Max 5 rounds. Each round preserves Codex's conversation context via session resu
 ## Rules
 
 - Claude **actively revises the plan** based on Codex feedback between rounds — this is NOT just passing messages, Claude should make real improvements
-- Default model is `gpt-5.3-codex`. Accept model override from the user's arguments (e.g., `/codex-review o4-mini`)
+- Default model is `gpt-5.5`. Accept model override from the user's arguments (e.g., `/codex-review o4-mini`)
 - Always use read-only sandbox mode — Codex should never write files
 - Max 5 review rounds to prevent infinite loops
 - Show the user each round's feedback and revisions so they can follow along
