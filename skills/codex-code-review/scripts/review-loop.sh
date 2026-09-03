@@ -202,18 +202,20 @@ run_codex() {
     local mode="$1"
     local prompt="$2"
 
-    local cmd="codex --full-auto"
+    # --full-auto (and any other top-level flag) must come AFTER the `exec` subcommand —
+    # `codex --full-auto exec ...` errors with "unexpected argument" on current codex.
+    local cmd="codex exec --full-auto"
     [[ -n "$MODEL" ]] && cmd="$cmd --model $MODEL"
 
     case $mode in
         start)
             log_info "Starting new review session..."
-            cmd="$cmd exec --json"
+            cmd="$cmd --json"
             ;;
         resume)
             local session_id="$3"
             log_info "Resuming session: $session_id"
-            cmd="$cmd exec resume $session_id"
+            cmd="$cmd resume $session_id"
             ;;
     esac
 

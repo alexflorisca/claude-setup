@@ -54,7 +54,7 @@ When running codex for automated code reviews, you MUST use the `--full-auto` fl
 
 ```bash
 # CORRECT: Full automation mode - grants all permissions automatically
-codex --full-auto exec "Review the staged git changes..."
+codex exec --full-auto "Review the staged git changes..."
 
 # WRONG: May hang waiting for approval in automated contexts
 codex exec "Review the staged git changes..."
@@ -70,7 +70,7 @@ codex exec "Review the staged git changes..."
 
 ```bash
 # Auto-approve specific operation types
-codex --auto-approve-read --auto-approve-execute exec "..."
+codex exec --auto-approve-read --auto-approve-execute "..."
 ```
 
 ## Default Model
@@ -82,7 +82,7 @@ The default model for all `codex` invocations in this skill is **`gpt-5.6-sol`**
 To perform a basic code review on staged changes:
 
 ```bash
-codex --full-auto exec --model gpt-5.6-sol "Review the staged git changes. Analyze code quality, identify bugs, suggest improvements, and check for security issues. Provide a structured review with severity levels."
+codex exec --full-auto --model gpt-5.6-sol "Review the staged git changes. Analyze code quality, identify bugs, suggest improvements, and check for security issues. Provide a structured review with severity levels."
 ```
 
 ## Review Modes
@@ -94,7 +94,7 @@ This skill supports two review modes:
 Single pass review, exits after completion. Use for quick checks or CI pipelines.
 
 ```bash
-codex --full-auto exec "Review src/websocket/"
+codex exec --full-auto "Review src/websocket/"
 ```
 
 ### Interactive Review Loop (Multi-Turn)
@@ -105,29 +105,29 @@ The review loop maintains conversation context across multiple turns, allowing C
 
 ```bash
 # Step 1: Initial review - captures session ID
-codex --full-auto --json exec "Review src/websocket/ for thread safety issues. List each issue with severity." 2>/dev/null | tee /tmp/codex_review_output.json
+codex exec --full-auto --json "Review src/websocket/ for thread safety issues. List each issue with severity." 2>/dev/null | tee /tmp/codex_review_output.json
 
 # Step 2: Extract session ID from output
 SESSION_ID=$(jq -r 'select(.type=="thread.started") | .thread.id' /tmp/codex_review_output_output.json)
 
 # Step 3: Resume session for follow-up questions
-codex --full-auto exec resume $SESSION_ID "Which issues are critical and should be fixed first?"
+codex exec --full-auto resume $SESSION_ID "Which issues are critical and should be fixed first?"
 
 # Step 4: After making fixes, continue the conversation
-codex --full-auto exec resume $SESSION_ID "I've fixed the critical issues. Please review the changes and confirm they're resolved."
+codex exec --full-auto resume $SESSION_ID "I've fixed the critical issues. Please review the changes and confirm they're resolved."
 
 # Step 5: Final check before completion
-codex --full-auto exec resume $SESSION_ID "Any remaining concerns? If not, summarize the review."
+codex exec --full-auto resume $SESSION_ID "Any remaining concerns? If not, summarize the review."
 ```
 
 **Alternative: Use `--last` to resume most recent session**
 
 ```bash
 # Initial review
-codex --full-auto exec "Review src/websocket/"
+codex exec --full-auto "Review src/websocket/"
 
 # After making fixes, resume with follow-up
-codex --full-auto exec resume --last "I've fixed the race conditions. Please verify."
+codex exec --full-auto resume --last "I've fixed the race conditions. Please verify."
 ```
 
 **When to use Interactive Review Loop:**
@@ -148,7 +148,7 @@ To review uncommitted changes in the current repository:
 **Staged changes only:**
 
 ```bash
-codex --full-auto exec "Review all staged changes (git diff --cached). For each file:
+codex exec --full-auto "Review all staged changes (git diff --cached). For each file:
 1. Summarize what changed
 2. Identify potential bugs or logic errors
 3. Check for security vulnerabilities
@@ -161,7 +161,7 @@ Format as a structured review report."
 **All uncommitted changes:**
 
 ```bash
-codex --full-auto exec "Review all uncommitted changes (git diff HEAD). Provide:
+codex exec --full-auto "Review all uncommitted changes (git diff HEAD). Provide:
 - Summary of changes per file
 - Bug identification with line numbers
 - Security concerns
@@ -172,7 +172,7 @@ codex --full-auto exec "Review all uncommitted changes (git diff HEAD). Provide:
 **Changes between branches:**
 
 ```bash
-codex --full-auto exec "Review changes between main and current branch (git diff main...HEAD). Focus on:
+codex exec --full-auto "Review changes between main and current branch (git diff main...HEAD). Focus on:
 1. Breaking changes
 2. API compatibility
 3. Test coverage gaps
@@ -188,7 +188,7 @@ To review a GitHub Pull Request:
 gh pr diff <PR_NUMBER> > /tmp/pr_diff.txt
 
 # Then review with codex (--full-auto for headless operation)
-codex --full-auto exec "Review the code changes in /tmp/pr_diff.txt as a thorough PR reviewer. Provide:
+codex exec --full-auto "Review the code changes in /tmp/pr_diff.txt as a thorough PR reviewer. Provide:
 
 ## Summary
 Brief description of what this PR accomplishes
@@ -216,7 +216,7 @@ To review specific files:
 **Single file:**
 
 ```bash
-codex --full-auto exec "Perform a comprehensive code review of src/utils/auth.ts. Analyze:
+codex exec --full-auto "Perform a comprehensive code review of src/utils/auth.ts. Analyze:
 1. Code correctness and logic
 2. Error handling completeness
 3. Security vulnerabilities (OWASP Top 10)
@@ -228,7 +228,7 @@ codex --full-auto exec "Perform a comprehensive code review of src/utils/auth.ts
 **Multiple files:**
 
 ```bash
-codex --full-auto exec "Review these files as a cohesive unit: src/api/handler.ts, src/api/middleware.ts, src/api/routes.ts. Focus on:
+codex exec --full-auto "Review these files as a cohesive unit: src/api/handler.ts, src/api/middleware.ts, src/api/routes.ts. Focus on:
 - Consistency across files
 - Proper separation of concerns
 - Error propagation
@@ -240,7 +240,7 @@ codex --full-auto exec "Review these files as a cohesive unit: src/api/handler.t
 To review an entire directory or project:
 
 ```bash
-codex --full-auto exec "Perform a code review of the src/services/ directory. For each file:
+codex exec --full-auto "Perform a code review of the src/services/ directory. For each file:
 - Identify the file's purpose
 - List any bugs or issues
 - Note security concerns
@@ -254,7 +254,7 @@ Provide a summary with prioritized action items."
 To perform a security-focused review:
 
 ```bash
-codex --full-auto exec "Perform a security audit of the codebase. Check for:
+codex exec --full-auto "Perform a security audit of the codebase. Check for:
 
 **Critical:**
 - SQL injection vulnerabilities
@@ -289,7 +289,7 @@ Report findings with:
 To analyze code for performance issues:
 
 ```bash
-codex --full-auto exec "Analyze the codebase for performance issues:
+codex exec --full-auto "Analyze the codebase for performance issues:
 
 1. **Algorithm Complexity**
    - O(n^2) or worse operations
@@ -319,7 +319,7 @@ Provide specific file locations and optimization suggestions."
 To review code architecture and design:
 
 ```bash
-codex --full-auto exec "Review the codebase architecture:
+codex exec --full-auto "Review the codebase architecture:
 
 1. **Design Patterns**
    - Identify patterns in use
@@ -351,13 +351,13 @@ Provide architectural recommendations with examples."
 The default model for this skill is `gpt-5.6-sol`. Always pass `--model gpt-5.6-sol` for code reviews unless the user explicitly requests a different model:
 
 ```bash
-codex --full-auto exec --model gpt-5.6-sol "Perform thorough code review of src/..."
+codex exec --full-auto --model gpt-5.6-sol "Perform thorough code review of src/..."
 ```
 
 To override with a different model (verify availability via web search first if specifying a newer release):
 
 ```bash
-codex --full-auto exec --model <other-model> "Perform thorough code review of src/..."
+codex exec --full-auto --model <other-model> "Perform thorough code review of src/..."
 ```
 
 ### Reasoning Depth
@@ -375,7 +375,7 @@ model_reasoning_effort = "high"
 To save review results:
 
 ```bash
-codex --full-auto exec -o review_report.md "Review src/api/..."
+codex exec --full-auto -o review_report.md "Review src/api/..."
 ```
 
 ### JSON Output
@@ -383,7 +383,7 @@ codex --full-auto exec -o review_report.md "Review src/api/..."
 To get structured JSON output for CI integration:
 
 ```bash
-codex --full-auto exec --json "Review staged changes. Return JSON with structure:
+codex exec --full-auto --json "Review staged changes. Return JSON with structure:
 {
   \"summary\": \"...\",
   \"files_reviewed\": [...],
@@ -409,7 +409,7 @@ if [ -z "$CHANGED_FILES" ]; then
 fi
 
 # Run codex review (--full-auto required for CI/headless operation)
-codex --full-auto exec --skip-git-repo-check -o review.md "Review these changed files: $CHANGED_FILES
+codex exec --full-auto --skip-git-repo-check -o review.md "Review these changed files: $CHANGED_FILES
 
 Provide a structured review. If any critical or high severity issues are found, clearly indicate BLOCKING_ISSUES=true at the end."
 
@@ -467,6 +467,13 @@ As a senior engineer, review this PR for merge readiness:
 - **Iterate**: Run multiple focused reviews rather than one broad review
 - **Verify**: Always verify critical security findings manually
 - **Document**: Save review outputs for future reference
+- **Never run a review concurrently with a push in the same worktree**: Codex frequently runs
+  the test suite itself while investigating a review (to verify a fix, check for regressions,
+  etc.). If a `git push` in that same worktree triggers a pre-push test/mutation gate at the
+  same moment, the two processes contend for the same ports, temp files, and build artifacts —
+  observed causing spurious failures on routes neither change touched. Finish (or explicitly
+  wait for) a `codex exec` review before pushing from the same worktree, or run the review in a
+  separate worktree/clone if the two truly need to overlap.
 
 ## CRITICAL: Web Search Verification
 
